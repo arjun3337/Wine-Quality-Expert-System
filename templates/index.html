@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced AI Wine Laboratory Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="dashboard-container">
+        
+        <div class="panel control-panel">
+            <div class="card-header">
+                
+                <h2><i class="fa-solid fa-microscope icon-wine"></i> Wine Expert System Workspace</h2>
+                <p>Run chemical parameters through our pipeline to view predictions and dynamically generated analytics dashboards.</p>
+            </div>
+
+            <div class="top-workspace-grid">
+                <form action="/predict" method="POST" class="form-container">
+                    <div class="input-grid">
+                        <div class="input-container">
+                            <label for="acidity"><span>Fixed Acidity</span></label>
+                            <input type="number" step="0.01" name="acidity" id="acidity" value="{{ inputs.acidity if inputs else '7.4' }}" required>
+                        </div>
+                        <div class="input-container">
+                            <label for="volatile_acidity"><span>Volatile Acidity</span></label>
+                            <input type="number" step="0.01" name="volatile_acidity" id="volatile_acidity" value="{{ inputs.volatile_acidity if inputs else '0.52' }}" required>
+                        </div>
+                        <div class="input-container">
+                            <label for="sugar"><span>Residual Sugar</span></label>
+                            <input type="number" step="0.01" name="sugar" id="sugar" value="{{ inputs.sugar if inputs else '2.1' }}" required>
+                        </div>
+                        <div class="input-container">
+                            <label for="sulphates"><span>Sulphates</span></label>
+                            <input type="number" step="0.01" name="sulphates" id="sulphates" value="{{ inputs.sulphates if inputs else '0.56' }}" required>
+                        </div>
+                    </div>
+                    <div class="input-container full-width">
+                        <label for="alcohol"><span>Alcohol Content (%)</span></label>
+                        <input type="number" step="0.1" name="alcohol" id="alcohol" value="{{ inputs.alcohol if inputs else '10.5' }}" required>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Run AI Analysis <i class="fa-solid fa-bolt"></i></button>
+                </form>
+
+                <div class="outputs-container">
+                    {% if prediction_text %}
+                        <div class="result-box {{ status }}">
+                            <div class="result-header"><i class="fa-solid fa-brain"></i> Prediction Evaluation</div>
+                            <p class="prediction-output">{{ prediction_text }}</p>
+                            <div class="confidence-badge">Confidence Score: <strong>{{ confidence }}</strong></div>
+                        </div>
+
+                        <div class="recommendation-card">
+                            <h4><i class="fa-solid fa-gears"></i> Engine Action Recommendations</h4>
+                            <ul>
+                                {% for rec in recommendations %}
+                                    <li>{{ rec }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% else %}
+                        <div class="empty-state-card">
+                            <i class="fa-solid fa-gauge-high"></i>
+                            <p>Awaiting inputs. Fill the chemical attributes form and trigger analysis to generate diagnostic reports.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="panel analytics-panel">
+            <div class="panel-section-title-bar">
+                <h3><i class="fa-solid fa-chart-pie"></i> Visual Data Dashboard Panels</h3>
+                
+                <div class="mini-metrics-row">
+                    {% for model, acc in comparison.items() %}
+                        <div class="metric-pill">
+                            <span class="pill-label">{{ model }}:</span>
+                            <span class="pill-value">{{ acc }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="charts-vertical-stack">
+                <div class="chart-holder-large">
+                    <img src="data:image/png;base64,{{ pie_chart }}" alt="Dataset Distribution Pie Chart">
+                </div>
+                
+                <div class="chart-holder-large">
+                    {% if bar_chart %}
+                        <img src="data:image/png;base64,{{ bar_chart }}" alt="Comparison Metrics Bar Chart">
+                    {% else %}
+                        <div class="chart-empty-message">
+                            <i class="fa-solid fa-chart-bar"></i>
+                            <p>Submit an evaluation run on the form panel above to generate your dynamic comparison bar chart directly under the distribution analytics.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
